@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:pages": "node --check shop/js/main.js && node --check shop/js/tests.js",
+    "test": "npm run check:pages && node --test"
+  }
+}
