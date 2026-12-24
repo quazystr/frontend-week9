@@ -44,34 +44,64 @@ test("изменения корзины создают события, ошиб�
   const store = makeStore();
   let events = 0;
 
-  // Подписываемся после загрузки каталога
   store.addEventListener("statechange", () => {
     events++;
   });
 
-  // Первое изменение
   store.add("cable");
   assert.equal(events, 1);
 
-  // Второе изменение
   store.applyPromo("SALE15");
   assert.equal(events, 2);
 
-  // Запоминаем состояние магазина
   const snapshot = store.snapshot;
 
-  // Проверяем ошибочный промокод
   assert.throws(() => store.applyPromo("BAD"), ValidationError);
-
-  // Состояние и число событий не изменились
   assert.deepEqual(store.snapshot, snapshot);
   assert.equal(events, 2);
 
-  // Дважды считываем расчёт заказа
   getOrder(store, "courier");
   getOrder(store, "courier");
 
-  // Чтение не изменяет состояние
   assert.deepEqual(store.snapshot, snapshot);
   assert.equal(events, 2);
+});
+
+test("восстановление корзины пропускает неизвестный товар и сохраняет скидку", () => {
+  const store = makeStore();
+
+  // Восстанавливаем сохранённую корзину
+  const problems = store.restore({
+    version: 1,
+    items: [
+      { productId: "cable", quantity: 3 },
+      { productId: "gone", quantity: 1 },
+    ],
+    promoCode: "SALE15",
+  });
+
+  // Проверяем список проблем
+  assert.deepEqual(problems, ["Товар gone не найден в каталоге"]);
+
+  // Проверяем восстановленные позиции
+  assert.deepEqual(store.snapshot.cart.items, [
+    { productId: "cable", quantity: 3 },
+  ]);
+
+  assert.equal(store.snapshot.cart.promoCode, "SALE15");
+
+  // Проверяем расчёт заказа
+  const order = getOrder(store, "courier");
+
+  assert.equal(order.subtotal.kopecks, 8970);
+  assert.equal(order.discount.kopecks, 1346);
+  assert.equal(order.goods.kopecks, 7624);
+  assert.equal(order.shipping.kopecks, 29900);
+  assert.equal(order.total.kopecks, 37524);
+
+  // Проверяем независимость нового хранилища
+  const second = makeStore();
+
+  assert.deepEqual(second.snapshot.cart.items, []);
+  assert.equal(second.snapshot.cart.promoCode, null);
 });
