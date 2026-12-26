@@ -489,7 +489,7 @@ check("debounce сохраняет this и аргументы последнег
   return first.value === 0 && second.value === 2 && save.flush() === false;
 });
 
-// 5.4. Проверки формы доставки
+// 5.4–5.5. Проверки формы доставки
 
 const deliveryTestRoot = document.createElement("section");
 const deliveryCalls = [];
@@ -499,82 +499,115 @@ const testDeliveryView = new DeliveryView((method) => {
 });
 
 document.body.append(deliveryTestRoot);
-testDeliveryView.mount(deliveryTestRoot);
 
-const pickupInput = deliveryTestRoot.querySelector('input[value="pickup"]');
-const courierInput = deliveryTestRoot.querySelector('input[value="courier"]');
+try {
+  testDeliveryView.mount(deliveryTestRoot);
 
-// 32
-check("По умолчанию выбран самовывоз", () => {
-  return (
-    pickupInput.checked && !courierInput.checked && deliveryCalls.length === 0
-  );
-});
+  const pickupInput = deliveryTestRoot.querySelector('input[value="pickup"]');
+  const courierInput = deliveryTestRoot.querySelector('input[value="courier"]');
 
-// 33
-check("Переключатели имеют общую группу и подписи", () => {
-  const legend = deliveryTestRoot.querySelector("fieldset legend");
+  // 32
+  check("По умолчанию выбран самовывоз", () => {
+    return (
+      pickupInput.checked && !courierInput.checked && deliveryCalls.length === 0
+    );
+  });
 
-  return (
-    legend?.textContent.trim() === "Способ доставки" &&
-    pickupInput.name === "delivery" &&
-    courierInput.name === "delivery" &&
-    pickupInput.labels[0]?.textContent.trim() === "Самовывоз" &&
-    courierInput.labels[0]?.textContent.trim() === "Курьер"
-  );
-});
+  // 33
+  check("Переключатели имеют общую группу и подписи", () => {
+    const legend = deliveryTestRoot.querySelector("fieldset legend");
 
-// 34
-check("Смена способа передаёт courier один раз", () => {
-  const before = deliveryCalls.length;
+    return (
+      legend?.textContent.trim() === "Способ доставки" &&
+      pickupInput.name === "delivery" &&
+      courierInput.name === "delivery" &&
+      pickupInput.labels[0]?.textContent.trim() === "Самовывоз" &&
+      courierInput.labels[0]?.textContent.trim() === "Курьер"
+    );
+  });
 
-  courierInput.click();
+  // 34
+  check("Смена способа передаёт courier один раз", () => {
+    const before = deliveryCalls.length;
 
-  return (
-    courierInput.checked &&
-    !pickupInput.checked &&
-    deliveryCalls.length === before + 1 &&
-    deliveryCalls.at(-1) === "courier"
-  );
-});
+    courierInput.click();
 
-// 35
-check("При смене способа фокус сохраняется", () => {
-  const before = deliveryCalls.length;
+    return (
+      courierInput.checked &&
+      !pickupInput.checked &&
+      deliveryCalls.length === before + 1 &&
+      deliveryCalls.at(-1) === "courier"
+    );
+  });
 
-  pickupInput.focus();
-  pickupInput.click();
+  // 35
+  check("При смене способа фокус сохраняется", () => {
+    const before = deliveryCalls.length;
 
-  return (
-    document.activeElement === pickupInput &&
-    pickupInput.checked &&
-    deliveryCalls.length === before + 1 &&
-    deliveryCalls.at(-1) === "pickup"
-  );
-});
+    pickupInput.focus();
+    pickupInput.click();
 
-// 36
-check("Повторный mount не создаёт двойной вызов", () => {
-  const before = deliveryCalls.length;
-  const mountedAgain = testDeliveryView.mount(deliveryTestRoot);
-  const currentCourier = deliveryTestRoot.querySelector(
-    'input[value="courier"]',
-  );
+    return (
+      document.activeElement === pickupInput &&
+      pickupInput.checked &&
+      deliveryCalls.length === before + 1 &&
+      deliveryCalls.at(-1) === "pickup"
+    );
+  });
 
-  currentCourier.click();
+  // 36
+  check("Повторный mount не создаёт двойной вызов", () => {
+    const before = deliveryCalls.length;
+    const mountedAgain = testDeliveryView.mount(deliveryTestRoot);
+    const currentCourier = deliveryTestRoot.querySelector(
+      'input[value="courier"]',
+    );
 
-  return (
-    mountedAgain === false &&
-    currentCourier === courierInput &&
-    deliveryCalls.length === before + 1 &&
-    deliveryCalls.at(-1) === "courier"
-  );
-});
+    currentCourier.click();
 
-// Удаляем временную форму
+    return (
+      mountedAgain === false &&
+      currentCourier === courierInput &&
+      deliveryCalls.length === before + 1 &&
+      deliveryCalls.at(-1) === "courier"
+    );
+  });
 
-testDeliveryView.destroy();
-deliveryTestRoot.remove();
+  // 37
+  check("После destroy callback не вызывается", () => {
+    const before = deliveryCalls.length;
+    const destroyed = testDeliveryView.destroy();
+
+    pickupInput.click();
+
+    return (
+      destroyed === true &&
+      pickupInput.checked &&
+      !courierInput.checked &&
+      deliveryCalls.length === before
+    );
+  });
+
+  // 38
+  check("После нового mount callback вызывается один раз", () => {
+    const before = deliveryCalls.length;
+    const mounted = testDeliveryView.mount(deliveryTestRoot);
+    const newCourier = deliveryTestRoot.querySelector('input[value="courier"]');
+
+    newCourier.click();
+
+    return (
+      mounted === true &&
+      newCourier !== courierInput &&
+      newCourier.checked &&
+      deliveryCalls.length === before + 1 &&
+      deliveryCalls.at(-1) === "courier"
+    );
+  });
+} finally {
+  testDeliveryView.destroy();
+  deliveryTestRoot.remove();
+}
 
 // Очистка после тестов
 
