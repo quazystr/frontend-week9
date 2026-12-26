@@ -489,6 +489,93 @@ check("debounce сохраняет this и аргументы последнег
   return first.value === 0 && second.value === 2 && save.flush() === false;
 });
 
+// 5.4. Проверки формы доставки
+
+const deliveryTestRoot = document.createElement("section");
+const deliveryCalls = [];
+
+const testDeliveryView = new DeliveryView((method) => {
+  deliveryCalls.push(method);
+});
+
+document.body.append(deliveryTestRoot);
+testDeliveryView.mount(deliveryTestRoot);
+
+const pickupInput = deliveryTestRoot.querySelector('input[value="pickup"]');
+const courierInput = deliveryTestRoot.querySelector('input[value="courier"]');
+
+// 32
+check("По умолчанию выбран самовывоз", () => {
+  return (
+    pickupInput.checked && !courierInput.checked && deliveryCalls.length === 0
+  );
+});
+
+// 33
+check("Переключатели имеют общую группу и подписи", () => {
+  const legend = deliveryTestRoot.querySelector("fieldset legend");
+
+  return (
+    legend?.textContent.trim() === "Способ доставки" &&
+    pickupInput.name === "delivery" &&
+    courierInput.name === "delivery" &&
+    pickupInput.labels[0]?.textContent.trim() === "Самовывоз" &&
+    courierInput.labels[0]?.textContent.trim() === "Курьер"
+  );
+});
+
+// 34
+check("Смена способа передаёт courier один раз", () => {
+  const before = deliveryCalls.length;
+
+  courierInput.click();
+
+  return (
+    courierInput.checked &&
+    !pickupInput.checked &&
+    deliveryCalls.length === before + 1 &&
+    deliveryCalls.at(-1) === "courier"
+  );
+});
+
+// 35
+check("При смене способа фокус сохраняется", () => {
+  const before = deliveryCalls.length;
+
+  pickupInput.focus();
+  pickupInput.click();
+
+  return (
+    document.activeElement === pickupInput &&
+    pickupInput.checked &&
+    deliveryCalls.length === before + 1 &&
+    deliveryCalls.at(-1) === "pickup"
+  );
+});
+
+// 36
+check("Повторный mount не создаёт двойной вызов", () => {
+  const before = deliveryCalls.length;
+  const mountedAgain = testDeliveryView.mount(deliveryTestRoot);
+  const currentCourier = deliveryTestRoot.querySelector(
+    'input[value="courier"]',
+  );
+
+  currentCourier.click();
+
+  return (
+    mountedAgain === false &&
+    currentCourier === courierInput &&
+    deliveryCalls.length === before + 1 &&
+    deliveryCalls.at(-1) === "courier"
+  );
+});
+
+// Удаляем временную форму
+
+testDeliveryView.destroy();
+deliveryTestRoot.remove();
+
 // Очистка после тестов
 
 catalogView.destroy();
