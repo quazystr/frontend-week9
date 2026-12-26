@@ -3,6 +3,7 @@ import { ValidationError } from "./errors.js";
 import { Product } from "./models/Product.js";
 import { CartStore } from "./store/CartStore.js";
 
+import { DeliveryView } from "./components/DeliveryView.js";
 import { CatalogView } from "./components/CatalogView.js";
 import { CartView } from "./components/CartView.js";
 import { PromoForm } from "./components/PromoForm.js";
@@ -503,3 +504,11 @@ const result = `Пройдено ${passed} из ${total} проверок`;
 document.getElementById("result").textContent = result;
 
 console.log(result);
+
+// Демонстрация формы доставки
+
+const deliveryView = new DeliveryView((method) => {
+  console.log("Способ доставки:", method);
+});
+
+deliveryView.mount(document.getElementById("delivery"));
