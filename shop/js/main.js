@@ -6,6 +6,7 @@ import { createDiscount } from "./discounts/createDiscount.js";
 import { CatalogView } from "./components/CatalogView.js";
 import { CartView } from "./components/CartView.js";
 import { PromoForm } from "./components/PromoForm.js";
+import { DeliveryView } from "./components/DeliveryView.js";
 
 import { fetchProducts } from "./api.js";
 import { readCart, writeCart } from "./storage.js";
@@ -20,6 +21,11 @@ const cartView = new CartView(store);
 const catalogView = new CatalogView(store, cartView.announce);
 
 const promoForm = new PromoForm(store, cartView.announce);
+
+// Пока проверяем передачу выбранного способа доставки
+const deliveryView = new DeliveryView((method) => {
+  console.log("Способ доставки:", method);
+});
 
 const retryButton = document.getElementById("retry");
 const errorOutput = document.getElementById("error");
@@ -38,6 +44,8 @@ catalogView.mount(document.getElementById("catalog"));
 cartView.mount(document.getElementById("cart"));
 
 promoForm.mount(document.getElementById("promo"));
+
+deliveryView.mount(document.getElementById("delivery"));
 
 function showProblems(problems) {
   problemsList.replaceChildren();
@@ -180,6 +188,7 @@ if (params.has("debug")) {
     catalogView,
     cartView,
     promoForm,
+    deliveryView,
     save,
   };
 }
