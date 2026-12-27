@@ -1,0 +1,53 @@
+#delivery fieldset {
+  display: grid;
+  gap: 12px;
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#delivery legend {
+  margin-bottom: 20px;
+  padding: 0;
+
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+#delivery label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 48px;
+  padding: 12px 14px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  cursor: pointer;
+}
+
+#delivery label:hover,
+#delivery label:has(input:checked) {
+  border-color: var(--color-primary);
+}
+
+#delivery label:has(input:checked) {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+#delivery input[type="radio"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
