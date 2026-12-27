@@ -1,5 +1,6 @@
 import { Component } from "./Component.js";
 import { Money } from "../models/Money.js";
+import { getOrder } from "../delivery/order.js";
 
 let nextErrorId = 0;
 
@@ -23,13 +24,15 @@ function createButton(text, action, label) {
 
 export class CartView extends Component {
   #store;
+  #getDeliveryMethod;
   #root = null;
   #rows = new Map();
 
-  constructor(store) {
+  constructor(store, getDeliveryMethod = () => "pickup") {
     super();
 
     this.#store = store;
+    this.#getDeliveryMethod = getDeliveryMethod;
   }
 
   onMount(root, signal) {
@@ -82,14 +85,14 @@ export class CartView extends Component {
       return;
     }
 
-    const totals = this.#store.totals;
+    const order = getOrder(this.#store, this.#getDeliveryMethod());
 
     const code = this.#store.snapshot.cart.promoCode ?? "нет";
 
     this.#root.querySelector('[role="status"]').textContent =
-      `Сумма позиций: ${totals.subtotal.format()}. ` +
-      `Скидка: ${totals.discount.format()}. ` +
-      `К оплате: ${totals.payable.format()}. ` +
+      `Сумма позиций: ${order.subtotal.format()}. ` +
+      `Скидка: ${order.discount.format()}. ` +
+      `К оплате: ${order.total.format()}. ` +
       `Промокод: ${code}.`;
   };
 
@@ -378,13 +381,13 @@ export class CartView extends Component {
 
     clear.disabled = cart.items.length === 0 && cart.promoCode === null;
 
-    const totals = this.#store.totals;
+    const order = getOrder(this.#store, this.#getDeliveryMethod());
 
     this.#find("subtotal").textContent =
-      `Сумма позиций: ${totals.subtotal.format()}`;
+      `Сумма позиций: ${order.subtotal.format()}`;
 
-    this.#find("discount").textContent = `Скидка: ${totals.discount.format()}`;
+    this.#find("discount").textContent = `Скидка: ${order.discount.format()}`;
 
-    this.#find("payable").textContent = `К оплате: ${totals.payable.format()}`;
+    this.#find("payable").textContent = `К оплате: ${order.total.format()}`;
   };
 }

@@ -2,26 +2,32 @@ import { Component } from "./Component.js";
 
 export class DeliveryView extends Component {
   #onChange;
+  #getDeliveryMethod;
 
-  constructor(onChange = () => {}) {
+  constructor(onChange = () => {}, getDeliveryMethod = () => "pickup") {
     super();
 
     this.#onChange = onChange;
+    this.#getDeliveryMethod = getDeliveryMethod;
   }
 
   onMount(root, signal) {
+    const method = this.#getDeliveryMethod();
+
     root.innerHTML = `
       <form>
         <fieldset>
           <legend>Способ доставки</legend>
 
           <label>
-            <input type="radio" name="delivery" value="pickup" checked />
+            <input type="radio" name="delivery" value="pickup"
+              ${method === "pickup" ? "checked" : ""} />
             Самовывоз
           </label>
 
           <label>
-            <input type="radio" name="delivery" value="courier" />
+            <input type="radio" name="delivery" value="courier"
+              ${method === "courier" ? "checked" : ""} />
             Курьер
           </label>
         </fieldset>
@@ -34,7 +40,6 @@ export class DeliveryView extends Component {
   #handleChange = (event) => {
     const input = event.target;
 
-    // Проверяем, что изменился нужный переключатель
     if (
       !input.matches('input[type="radio"][name="delivery"]') ||
       !input.checked
@@ -42,7 +47,6 @@ export class DeliveryView extends Component {
       return;
     }
 
-    // Передаём выбранный способ доставки наружу
     this.#onChange(input.value);
   };
 }

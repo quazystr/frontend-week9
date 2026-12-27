@@ -16,16 +16,24 @@ import { NetworkError, StorageError } from "./errors.js";
 
 const store = new CartStore();
 
-const cartView = new CartView(store);
+// Единственное место хранения способа доставки
+let deliveryMethod = "pickup";
+
+// Функция чтения актуального значения
+const getDeliveryMethod = () => deliveryMethod;
+
+const cartView = new CartView(store, getDeliveryMethod);
 
 const catalogView = new CatalogView(store, cartView.announce);
 
 const promoForm = new PromoForm(store, cartView.announce);
 
-// Пока проверяем передачу выбранного способа доставки
 const deliveryView = new DeliveryView((method) => {
-  console.log("Способ доставки:", method);
-});
+  deliveryMethod = method;
+
+  cartView.render();
+  cartView.announce();
+}, getDeliveryMethod);
 
 const retryButton = document.getElementById("retry");
 const errorOutput = document.getElementById("error");
