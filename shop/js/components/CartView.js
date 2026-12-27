@@ -22,6 +22,12 @@ function createButton(text, action, label) {
   return button;
 }
 
+function formatDiscount(discount) {
+  const formatted = discount.format();
+
+  return discount.kopecks > 0 ? `−${formatted}` : formatted;
+}
+
 export class CartView extends Component {
   #store;
   #getDeliveryMethod;
@@ -54,6 +60,7 @@ export class CartView extends Component {
       <div data-role="totals">
         <p data-role="subtotal"></p>
         <p data-role="discount"></p>
+        <p data-role="shipping"></p>
         <p data-role="payable"></p>
       </div>
 
@@ -90,8 +97,9 @@ export class CartView extends Component {
     const code = this.#store.snapshot.cart.promoCode ?? "нет";
 
     this.#root.querySelector('[role="status"]').textContent =
-      `Сумма позиций: ${order.subtotal.format()}. ` +
-      `Скидка: ${order.discount.format()}. ` +
+      `Товары: ${order.subtotal.format()}. ` +
+      `Скидка: ${formatDiscount(order.discount)}. ` +
+      `Доставка: ${order.shipping.format()}. ` +
       `К оплате: ${order.total.format()}. ` +
       `Промокод: ${code}.`;
   };
@@ -383,10 +391,12 @@ export class CartView extends Component {
 
     const order = getOrder(this.#store, this.#getDeliveryMethod());
 
-    this.#find("subtotal").textContent =
-      `Сумма позиций: ${order.subtotal.format()}`;
+    this.#find("subtotal").textContent = `Товары: ${order.subtotal.format()}`;
 
-    this.#find("discount").textContent = `Скидка: ${order.discount.format()}`;
+    this.#find("discount").textContent =
+      `Скидка: ${formatDiscount(order.discount)}`;
+
+    this.#find("shipping").textContent = `Доставка: ${order.shipping.format()}`;
 
     this.#find("payable").textContent = `К оплате: ${order.total.format()}`;
   };
