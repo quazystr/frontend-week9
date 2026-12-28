@@ -31,6 +31,7 @@ function formatDiscount(discount) {
 export class CartView extends Component {
   #store;
   #getDeliveryMethod;
+  #lastOrder = null;
   #root = null;
   #rows = new Map();
 
@@ -81,6 +82,7 @@ export class CartView extends Component {
   onDestroy() {
     this.#rows.clear();
     this.#root = null;
+    this.#lastOrder = null;
   }
 
   #find(role) {
@@ -88,11 +90,12 @@ export class CartView extends Component {
   }
 
   announce = () => {
-    if (!this.#root) {
+    if (!this.#root || this.#lastOrder === null) {
       return;
     }
 
-    const order = getOrder(this.#store, this.#getDeliveryMethod());
+    // Используем уже рассчитанный заказ
+    const order = this.#lastOrder;
 
     const code = this.#store.snapshot.cart.promoCode ?? "нет";
 
@@ -336,6 +339,10 @@ export class CartView extends Component {
     clear.hidden = !ready;
 
     if (!ready) {
+      this.#lastOrder = null;
+
+      this.#root.querySelector('[role="status"]').textContent = "";
+
       message.hidden = false;
 
       message.textContent =
@@ -390,6 +397,9 @@ export class CartView extends Component {
     clear.disabled = cart.items.length === 0 && cart.promoCode === null;
 
     const order = getOrder(this.#store, this.#getDeliveryMethod());
+
+    // Сохраняем тот же результат для announce()
+    this.#lastOrder = order;
 
     this.#find("subtotal").textContent = `Товары: ${order.subtotal.format()}`;
 
